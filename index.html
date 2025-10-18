@@ -1,0 +1,300 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>💄 Ecommerce Maquillaje - Geraldin Castellanos</title>
+
+  <style>
+    /* ====== PALETA DE COLOR ====== */
+    :root {
+      --rosa: #E7A6B8;
+      --rosa-oscuro: #D48A9F;
+      --dorado: #D4AF37;
+      --blanco: #FAF8F7;
+      --gris: #BFB6B0;
+      --texto: #3B3B3B;
+    }
+
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: "Poppins", system-ui, sans-serif;
+      background-color: var(--blanco);
+      color: var(--texto);
+      padding: 20px;
+      text-align: center;
+    }
+
+    h1 {
+      color: var(--rosa);
+      font-size: 2em;
+      margin-bottom: 20px;
+    }
+
+    #productos {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+      gap: 16px;
+      justify-content: center;
+    }
+
+    .producto {
+      border: 1px solid var(--gris);
+      background: #fff;
+      border-radius: 12px;
+      padding: 12px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+    }
+
+    .producto:hover {
+      transform: translateY(-4px);
+      border-color: var(--dorado);
+    }
+
+    .producto img {
+      width: 100%;
+      height: 160px;
+      object-fit: cover;
+      border-radius: 8px;
+    }
+
+    .producto h3 {
+      margin: 10px 0 4px;
+      color: var(--texto);
+    }
+
+    .producto p {
+      color: var(--gris);
+      margin: 0 0 6px;
+    }
+
+    .producto button {
+      background-color: var(--rosa);
+      border: none;
+      color: white;
+      padding: 8px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: background 0.3s ease;
+    }
+
+    .producto button:hover {
+      background-color: var(--rosa-oscuro);
+    }
+
+    .carrito {
+      margin-top: 40px;
+      padding: 20px;
+      background: #fff;
+      border-radius: 14px;
+      display: inline-block;
+      text-align: left;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.05);
+      min-width: 300px;
+    }
+
+    .carrito h2 {
+      color: var(--rosa);
+      margin-bottom: 10px;
+    }
+
+    #lista-carrito {
+      list-style: none;
+      padding: 0;
+      margin: 0 0 10px;
+    }
+
+    #lista-carrito li {
+      margin: 6px 0;
+      padding: 8px;
+      border-radius: 6px;
+      background-color: var(--blanco);
+      border-left: 4px solid var(--dorado);
+    }
+
+    .carrito p strong {
+      color: var(--dorado);
+      font-size: 1.1em;
+    }
+
+    .carrito button {
+      border: none;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 600;
+      margin-right: 6px;
+    }
+
+    .vaciar {
+      background-color: var(--rosa-oscuro);
+    }
+
+    .vaciar:hover {
+      background-color: #c16b83;
+    }
+
+    .finalizar {
+      background-color: var(--dorado);
+      color: white;
+    }
+
+    .finalizar:hover {
+      background-color: #b7942c;
+    }
+
+    .pago {
+      margin-top: 16px;
+      background: var(--blanco);
+      border: 1px dashed var(--gris);
+      padding: 10px;
+      border-radius: 10px;
+      text-align: center;
+    }
+  </style>
+</head>
+
+<body>
+  <h1>💄 Ecommerce Maquillaje - Geraldin Castellanos</h1>
+
+  <div id="productos"></div>
+
+  <div class="carrito">
+    <h2>🧾 Carrito de Compras</h2>
+    <ul id="lista-carrito"></ul>
+    <p><strong>Total: $<span id="total">0.00</span></strong></p>
+    <button class="vaciar" onclick="vaciarCarrito()">🧼 Vaciar Carrito</button>
+    <button class="finalizar" onclick="finalizarCompra()">✅ Finalizar Compra</button>
+
+    <div id="paypal-button-container" class="pago" style="display:none;">
+      <h3>💳 Pagar con PayPal</h3>
+    </div>
+  </div>
+
+  <!-- SDK PayPal Sandbox -->
+  <script src="https://www.paypal.com/sdk/js?client-id=sb&currency=USD"></script>
+
+  <script>
+    const productos = [
+      { id: 1, nombre: "Gloss Fantasy", precio: 25.00, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcTpgs3kVFDlZcEbVTPFWh2ktyjyx76QzbIJzw&s" },
+      { id: 2, nombre: "Rubor Penoso", precio: 18.00, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcQVSMusz3MwIH9mV81hghVNN03L1IzdWaABBQ&s" },
+      { id: 3, nombre: "Iluminador Magic", precio: 30.00, imagen: "https://b2ctrendy.vtexassets.com/arquivos/ids/159887/STN-CBG2167-1.jpg.jpg?v=638853557540070000" },
+      { id: 4, nombre: "Burry Blender", precio: 18.00, imagen: "https://www.collarela.com/cdn/shop/files/DY20781_2048x.jpg?v=1732299554" },
+      { id: 5, nombre: "Brochas Emociones", precio: 22.00, imagen: "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcT5x3Dw_VCm0AU9nCOUy2X8SkswVNqHEtfW8g&s" }
+    ];
+
+    let carrito = JSON.parse(localStorage.getItem('carrito')) || [];
+
+    const contenedorProductos = document.getElementById("productos");
+    const listaCarrito = document.getElementById("lista-carrito");
+    const totalCarrito = document.getElementById("total");
+    const paypalContainer = document.getElementById("paypal-button-container");
+
+    function mostrarProductos() {
+      contenedorProductos.innerHTML = '';
+      productos.forEach(prod => {
+        const div = document.createElement("div");
+        div.className = "producto";
+        div.innerHTML = `
+          <img src="${prod.imagen}" alt="${prod.nombre}">
+          <h3>${prod.nombre}</h3>
+          <p>Precio: $${prod.precio.toFixed(2)}</p>
+          <button onclick="agregarAlCarrito(${prod.id})">Agregar al carrito</button>
+        `;
+        contenedorProductos.appendChild(div);
+      });
+    }
+
+    function agregarAlCarrito(id) {
+      const productoExistente = carrito.find(p => p.id === id);
+      if (productoExistente) {
+        productoExistente.cantidad++;
+      } else {
+        const producto = productos.find(p => p.id === id);
+        carrito.push({ ...producto, cantidad: 1 });
+      }
+      guardarCarrito();
+      actualizarCarrito();
+    }
+
+    function guardarCarrito() {
+      localStorage.setItem('carrito', JSON.stringify(carrito));
+    }
+
+    function actualizarCarrito() {
+      listaCarrito.innerHTML = "";
+      let total = 0;
+      let totalItems = 0;
+
+      carrito.forEach(item => {
+        const li = document.createElement("li");
+        li.textContent = `${item.nombre} x${item.cantidad} - $${(item.precio * item.cantidad).toFixed(2)}`;
+        listaCarrito.appendChild(li);
+        total += item.precio * item.cantidad;
+        totalItems += item.cantidad;
+      });
+
+      totalCarrito.textContent = total.toFixed(2);
+      actualizarTituloCarrito(totalItems);
+
+      if (total > 0) {
+        paypalContainer.style.display = "block";
+        renderPayPal(total);
+      } else {
+        paypalContainer.style.display = "none";
+      }
+    }
+
+    function actualizarTituloCarrito(cantidad) {
+      const titulo = document.querySelector(".carrito h2");
+      titulo.textContent = `🧾 Carrito de Compras (${cantidad})`;
+    }
+
+    function vaciarCarrito() {
+      if (confirm("¿Vaciar carrito?")) {
+        carrito = [];
+        guardarCarrito();
+        actualizarCarrito();
+      }
+    }
+
+    function finalizarCompra() {
+      if (carrito.length === 0) {
+        alert("El carrito está vacío. Agrega productos antes de finalizar la compra.");
+        return;
+      }
+      alert("🎉 ¡Gracias por tu compra! En breve recibirás un correo de confirmación.");
+      carrito = [];
+      guardarCarrito();
+      actualizarCarrito();
+    }
+
+    // Render PayPal
+    let paypalRendered = false;
+    function renderPayPal(total) {
+      if (paypalRendered) return;
+      paypalRendered = true;
+
+      paypal.Buttons({
+        style: { color: "gold", shape: "rect", label: "paypal" },
+        createOrder: (data, actions) => actions.order.create({
+          purchase_units: [{ amount: { value: total.toFixed(2) } }]
+        }),
+        onApprove: (data, actions) => actions.order.capture().then(() => {
+          alert("💖 ¡Pago aprobado! Gracias por tu compra.");
+          carrito = [];
+          guardarCarrito();
+          actualizarCarrito();
+        }),
+        onError: err => alert("Error en el pago. Intenta de nuevo.")
+      }).render("#paypal-button-container");
+    }
+
+    mostrarProductos();
+    actualizarCarrito();
+  </script>
+</body>
+</html>
